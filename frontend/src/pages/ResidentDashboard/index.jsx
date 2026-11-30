@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import api from "../../lib/axios";
 import useAuthStore from "../../store/authStore";
 import { getAvisos } from "../../api/avisos";
@@ -36,12 +36,14 @@ export default function ResidentDashboard() {
     const [pagos, setPagos] = useState([]);
     const [avisos, setAvisos] = useState([]);
     const [loadingPagos, setLoadingPagos] = useState(true);
+    const [cargaPagosIncompleta, setCargaPagosIncompleta] = useState(false);
     const [lastSync, setLastSync] = useState(null);
     const [pagoSeleccionado, setPagoSeleccionado] = useState(null);
     const [encuesta, setEncuesta] = useState(null);
     const [yaVotoEncuesta, setYaVotoEncuesta] = useState(true);
     const [opcionVotada, setOpcionVotada] = useState(null);
     const [resultadosEncuesta, setResultadosEncuesta] = useState(null);
+    const consultaPagos = useRef(null);
 
     const correo = useModal();
     const camaras = useModal();
@@ -56,30 +58,52 @@ export default function ResidentDashboard() {
         [recibo],
     );
 
-    const fetchData = useCallback(async () => {
-        setLoadingPagos(true);
+    const fetchPagos = useCallback(async () => {
+        consultaPagos.current?.abort();
+        const controller = new AbortController();
+        consultaPagos.current = controller;
+
+        const todosLosPagos = [];
+        let cargaCompleta = false;
         try {
             // Incluye todo el historial: los pagos adelantados pueden ocupar
             // la primera página y dejar fuera el mes que determina el acceso.
-            const todosLosPagos = [];
             let pagina = 1;
             let ultimaPagina = 1;
             do {
                 const pagosRes = await api.get("/pagos/mis-pagos", {
                     params: { page: pagina },
+                    signal: controller.signal,
                 });
                 const resultado = pagosRes.data;
-                todosLosPagos.push(...(resultado.data || resultado || []));
+                const pagosPagina = Array.isArray(resultado)
+                    ? resultado
+                    : resultado?.data;
+                if (!Array.isArray(pagosPagina)) {
+                    throw new Error("Respuesta de pagos inválida");
+                }
+                todosLosPagos.push(...pagosPagina);
                 ultimaPagina = resultado.last_page || 1;
                 pagina += 1;
             } while (pagina <= ultimaPagina);
-            setPagos(todosLosPagos);
-            setLastSync(new Date());
+            cargaCompleta = true;
         } catch (e) {
-            console.error("Error cargando pagos:", e);
+            if (!controller.signal.aborted) {
+                console.error("Error cargando pagos:", e);
+            }
         } finally {
-            setLoadingPagos(false);
+            if (!controller.signal.aborted) {
+                setPagos(todosLosPagos);
+                setCargaPagosIncompleta(!cargaCompleta);
+                setLastSync(cargaCompleta ? new Date() : null);
+                setLoadingPagos(false);
+            }
         }
+        return !controller.signal.aborted;
+    }, []);
+
+    const fetchData = useCallback(async () => {
+        if (!(await fetchPagos())) return;
 
         try {
             const avisosRes = await getAvisos();
@@ -95,10 +119,11 @@ export default function ResidentDashboard() {
             setOpcionVotada(encuestaRes.data.opcion_votada ?? null);
             setResultadosEncuesta(encuestaRes.data.resultados ?? null);
         } catch {}
-    }, []);
+    }, [fetchPagos]);
 
     useEffect(() => {
         fetchData();
+        return () => consultaPagos.current?.abort();
     }, [fetchData]);
 
     useEffect(() => {
@@ -158,8 +183,36 @@ export default function ResidentDashboard() {
         );
     }
 
+    const avisoCargaPagos = cargaPagosIncompleta && (
+        <div className="glass-card flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+            <p role="status" className="text-sm font-medium text-stone-700">
+                {estado.color === "rojo"
+                    ? "No pudimos verificar tu estado de pago."
+                    : "No pudimos cargar todo tu historial de pagos."}
+            </p>
+            <button
+                type="button"
+                onClick={() => {
+                    setLoadingPagos(true);
+                    return fetchPagos();
+                }}
+                className="rounded-xl bg-orange-700 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-800"
+            >
+                Reintentar
+            </button>
+        </div>
+    );
+
     // ── Pantalla de bloqueo ──
     if (estado.color === "rojo") {
+        if (cargaPagosIncompleta) {
+            return (
+                <div className="flex min-h-dvh items-center justify-center bg-stone-50/50 p-4">
+                    {avisoCargaPagos}
+                </div>
+            );
+        }
+
         return (
             <PantallaBloqueada
                 user={user}
@@ -201,6 +254,7 @@ export default function ResidentDashboard() {
 
                     <TablonAvisoResidente avisos={avisos} />
 
+                    {avisoCargaPagos}
                     <HistorialPagos
                         pagos={pagos}
                         loading={loadingPagos}
