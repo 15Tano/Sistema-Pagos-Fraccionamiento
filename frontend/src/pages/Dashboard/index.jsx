@@ -108,6 +108,16 @@ export default function Dashboard() {
             </div>
         );
 
+    const cobroAdelantado = stats.cobro_adelantado;
+    const incluirAdelanto = cobroAdelantado?.mes === stats.mes;
+    const totalMostrado =
+        stats.total_recaudado + (incluirAdelanto ? cobroAdelantado.monto : 0);
+    const fechaAdelanto = cobroAdelantado?.fecha
+        .split("-")
+        .slice(1)
+        .reverse()
+        .join("/");
+
     return (
         <div className="flex flex-col gap-5 h-full pb-20 md:pb-0">
             {user?.role === "admin" && <VigilanciaShortcut />}
@@ -116,9 +126,20 @@ export default function Dashboard() {
                 {/* Recaudado */}
                 <KpiCard
                     label={`Recaudado en ${mesFormateado}`}
-                    value={`$${stats.total_recaudado.toLocaleString("es-MX")}`}
+                    value={`$${totalMostrado.toLocaleString("es-MX")}`}
                     valueClassName="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-br from-orange-500 to-orange-600 drop-shadow-sm"
-                    subtitle={`${stats.total_vecinos - stats.vecinos_pendientes} vecinos pagaron`}
+                    subtitle={
+                        <>
+                            {stats.total_vecinos - stats.vecinos_pendientes} vecinos pagaron
+                            {cobroAdelantado?.monto > 0 && (
+                                <span className="block mt-1 text-stone-500">
+                                    {incluirAdelanto ? "Incluye cobro adelantado del" : "Cobro adelantado del"}{" "}
+                                    {fechaAdelanto} · ${cobroAdelantado.monto.toLocaleString("es-MX")}
+                                    {!incluirAdelanto && " para diciembre"}
+                                </span>
+                            )}
+                        </>
+                    }
                     iconWrapperClassName="absolute top-5 right-5 text-orange-400/30 group-hover:text-orange-400/50 group-hover:scale-110 transition-all duration-500"
                     icon={
                         <svg

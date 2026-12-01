@@ -5,18 +5,23 @@ use App\Models\Vecino;
 use App\Models\Tag;
 class DashboardController extends Controller
 {
+    private const FECHA_COBRO_ADELANTADO = '2026-11-30';
+    private const MES_CUOTA_ADELANTADA = '2026-12';
+
     public function stats()
     {
-        $mesActual = now()->format('Y-m');
+        $ahora = now();
+        $mesActual = $ahora->format('Y-m');
+        $fechaLocal = $ahora->copy()->tz('America/Mexico_City')->toDateString();
         // ── 1. FLUJO DE CAJA REAL (El dinero que cuadra con tu Histórico) ──
         // Sumamos TODO el dinero que entró físicamente este mes (Atrasos, Actuales, Adelantos y Tags)
         $ingresosPagos = DB::table('pagos')
-            ->whereMonth(DB::raw('COALESCE(fecha_de_cobro, created_at)'), now()->month)
-            ->whereYear(DB::raw('COALESCE(fecha_de_cobro, created_at)'), now()->year)
+            ->whereMonth(DB::raw('COALESCE(fecha_de_cobro, created_at)'), $ahora->month)
+            ->whereYear(DB::raw('COALESCE(fecha_de_cobro, created_at)'), $ahora->year)
             ->sum('cantidad');
         $ingresosTags = DB::table('tag_sales')
-            ->whereMonth(DB::raw('COALESCE(sold_at, created_at)'), now()->month)
-            ->whereYear(DB::raw('COALESCE(sold_at, created_at)'), now()->year)
+            ->whereMonth(DB::raw('COALESCE(sold_at, created_at)'), $ahora->month)
+            ->whereYear(DB::raw('COALESCE(sold_at, created_at)'), $ahora->year)
             ->sum('price');
         $totalRecaudado = $ingresosPagos + $ingresosTags;
         // ── 2. ESTADO DE CUENTA (Vecinos que ya cubrieron la cuota del mes) ──
@@ -83,6 +88,7 @@ $rankingPlazas = $vecinosPlaza
         return response()->json([
             'mes'                => $mesActual,
             'total_recaudado'    => (float) $totalRecaudado,
+            'cobro_adelantado'   => $this->cobroAdelantado($mesActual, $fechaLocal),
             'total_vecinos'      => $totalVecinos,
             'vecinos_pendientes' => $morosos->count(),
             'tags_vendidos'      => $tagsVendidos,
@@ -91,5 +97,23 @@ $rankingPlazas = $vecinosPlaza
             'ultimas_ventas'     => $ultimasVentas,
             'ranking_plazas'     => $rankingPlazas,
         ]);
+    }
+
+    private function cobroAdelantado(string $mesActual, string $fechaLocal): ?array
+    {
+        if ($mesActual !== self::MES_CUOTA_ADELANTADA && $fechaLocal !== self::FECHA_COBRO_ADELANTADO) {
+            return null;
+        }
+
+        $monto = (float) DB::table('pagos')
+            ->where('mes', self::MES_CUOTA_ADELANTADA)
+            ->where('fecha_de_cobro', self::FECHA_COBRO_ADELANTADO)
+            ->sum('cantidad');
+
+        return [
+            'mes' => self::MES_CUOTA_ADELANTADA,
+            'fecha' => self::FECHA_COBRO_ADELANTADO,
+            'monto' => $monto,
+        ];
     }
 }
