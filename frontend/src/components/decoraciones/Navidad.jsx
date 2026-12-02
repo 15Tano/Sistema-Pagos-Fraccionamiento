@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Pause, Play } from "lucide-react";
 import arbol from "../../assets/navidad/arbol.webp";
 import { MEXICO_ZONE } from "../../config/seasonCalendar.js";
 import "./navidad.css";
@@ -18,6 +19,11 @@ const copos = [
     [30, 600, 14], [65, 153, 16], [73, 264, 9], [84, 332, 25],
     [96, 204, 19], [90, 515, 28], [81, 641, 17], [96, 777, 23],
     [77, 879, 13], [69, 1043, 25], [8, 1045, 19], [91, 1084, 30],
+];
+
+const nieveGlobo = [
+    [13, 18], [30, 21], [72, 6], [80, 18], [93, 26], [18, 43],
+    [27, 63], [74, 47], [89, 58], [9, 72], [37, 77], [69, 81],
 ];
 
 // Posiciones relativas a la imagen, desde la estrella hasta la base.
@@ -67,32 +73,52 @@ function useEncendido(instante) {
 }
 
 export function EscenaNavidad() {
+    const [pausado, setPausado] = useState(false);
+
     return (
-        <div className="navidad-fondo" aria-hidden="true">
-            <div className="navidad-guirnalda" />
-            {esferas.map(([x, hilo, tamano, color]) => (
-                <span
-                    key={x}
-                    className="navidad-esfera"
-                    data-color={color}
-                    style={{ "--x": x, "--hilo": hilo, "--tamano": tamano }}
-                />
-            ))}
-            {copos.map(([x, y, tamano], i) => (
-                <span
-                    key={x + "-" + y}
-                    className="navidad-copo"
-                    style={{
-                        "--x": x + "%",
-                        "--y": y + "px",
-                        "--tamano": tamano + "px",
-                        "--fase": -(i % 7) + "s",
-                    }}
-                >
-                    ❄︎
-                </span>
-            ))}
-        </div>
+        <>
+            <div className="navidad-fondo" aria-hidden="true">
+                <div className="navidad-aurora" />
+                <div className="navidad-guirnalda" />
+                {esferas.map(([x, hilo, tamano, color], i) => (
+                    <span
+                        key={x}
+                        className="navidad-esfera"
+                        data-color={color}
+                        style={{
+                            "--x": x, "--hilo": hilo, "--tamano": tamano,
+                            "--duracion": 5 + (i % 3) + "s",
+                            "--fase": -(i * 1.3) + "s",
+                        }}
+                    />
+                ))}
+                {copos.map(([x, y, tamano], i) => (
+                    <span
+                        key={x + "-" + y}
+                        className="navidad-copo"
+                        style={{
+                            "--x": x + "%",
+                            "--y": y + "px",
+                            "--tamano": tamano + "px",
+                            "--fase": -(i % 7) * 1.35 + "s",
+                            "--duracion": 8 + (i % 5) * 1.3 + "s",
+                        }}
+                    >
+                        ❄︎
+                    </span>
+                ))}
+            </div>
+            <button
+                type="button"
+                className="navidad-movimiento"
+                aria-label="Pausar animaciones navideñas"
+                aria-pressed={pausado}
+                title={pausado ? "Reanudar animaciones navideñas" : "Pausar animaciones navideñas"}
+                onClick={() => setPausado((actual) => !actual)}
+            >
+                {pausado ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+            </button>
+        </>
     );
 }
 
@@ -102,19 +128,35 @@ export function ArbolNavidad({ fecha, estado }) {
 
     return (
         <div className="navidad-escena" data-encendido={encendido}>
-            <div className="semaforo-circulo navidad-medallon" data-estado={estado} aria-hidden="true">
-                <div className="navidad-arbol">
-                    <img src={arbol} alt="" width="475" height="520" />
-                    <div className="navidad-focos">
-                        {focos.map(([x, y, luz, tamano], i) => (
+            <div className="navidad-globo" aria-hidden="true">
+                <div className="semaforo-circulo navidad-medallon" data-estado={estado}>
+                    <div className="navidad-arbol">
+                        <img src={arbol} alt="" width="475" height="520" />
+                        <div className="navidad-focos">
+                            {focos.map(([x, y, luz, tamano], i) => (
+                                <i
+                                    key={x + "-" + y}
+                                    style={{
+                                        "--x": x + "%",
+                                        "--y": y + "%",
+                                        "--luz": luz,
+                                        "--tamano": tamano + "px",
+                                        "--fase": (i % 6) * 80 + "ms",
+                                    }}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                    <div className="navidad-cristal">
+                        {nieveGlobo.map(([x, y], i) => (
                             <i
                                 key={x + "-" + y}
+                                className="navidad-nieve-globo"
                                 style={{
                                     "--x": x + "%",
                                     "--y": y + "%",
-                                    "--luz": luz,
-                                    "--tamano": tamano + "px",
-                                    "--fase": (i % 6) * 80 + "ms",
+                                    "--fase": -(i % 7) * .88 + "s",
+                                    "--tamano": (i % 3) + 2 + "px",
                                 }}
                             />
                         ))}

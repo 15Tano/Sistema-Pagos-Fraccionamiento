@@ -32,12 +32,12 @@ export default function TablonAvisoResidente({ avisos }) {
     if (avisos.length === 0) return null;
 
     return (
-        <div className="card-tematizable relative overflow-hidden p-6 bg-white/40 backdrop-blur-xl border-t border-l border-white/80 border-r border-b border-white/40 shadow-[0_8px_32px_rgba(0,0,0,0.04)] rounded-[2rem]">
+        <div className="tablon-avisos card-tematizable relative overflow-hidden p-6 bg-white/40 backdrop-blur-xl border-t border-l border-white/80 border-r border-b border-white/40 shadow-[0_8px_32px_rgba(0,0,0,0.04)] rounded-[2rem]">
             {/* Brillo superior */}
             {tema.id === "halloween" && <AranaHalloween />}
             <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-80" />
 
-            <div className="flex items-center gap-2 mb-5">
+            <div className="tablon-avisos-encabezado flex items-center gap-2 mb-5">
                 <svg
                     className="w-5 h-5 text-orange-400 drop-shadow-sm"
                     fill="none"
@@ -67,6 +67,7 @@ export default function TablonAvisoResidente({ avisos }) {
                     return (
                         <div
                             key={aviso.id}
+                            data-tipo={aviso.tipo}
                             className={`aviso-item relative overflow-hidden rounded-2xl border p-4 bg-white/50 backdrop-blur-md shadow-[inset_0_2px_4px_rgba(255,255,255,0.6),0_2px_8px_rgba(0,0,0,0.02)] ${cfg.border} hover:bg-white/60 transition-colors duration-300`}
                         >
                             <div className="flex items-start gap-3 relative z-10">
@@ -86,7 +87,7 @@ export default function TablonAvisoResidente({ avisos }) {
                                             {cfg.label}
                                         </span>
                                     </div>
-                                    <p className="text-sm text-stone-600 leading-relaxed">
+                                    <p className="aviso-descripcion text-sm text-stone-600 leading-relaxed">
                                         {aviso.descripcion}
                                     </p>
 
@@ -108,7 +109,7 @@ export default function TablonAvisoResidente({ avisos }) {
                                         </button>
                                     )}
 
-                                    <p className="text-xs text-stone-400 mt-2 font-medium">
+                                    <p className="aviso-fecha text-xs text-stone-400 mt-2 font-medium">
                                         {new Date(
                                             aviso.created_at,
                                         ).toLocaleDateString("es-MX", {
