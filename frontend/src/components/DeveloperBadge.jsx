@@ -11,7 +11,7 @@ export default function DeveloperBadge() {
             {/* Badge fijo */}
             <button
                 onClick={open}
-                className="fixed bottom-4 right-4 z-40 flex items-center gap-1.5 px-3 py-1.5 bg-white/50 backdrop-blur-md border border-white/60 rounded-full shadow-[0_4px_15px_rgba(0,0,0,0.06),inset_0_1px_2px_rgba(255,255,255,0.8)] hover:bg-white/70 transition-all duration-300 active:scale-95"
+                className="developer-badge fixed bottom-4 right-4 z-40 flex items-center gap-1.5 px-3 py-1.5 bg-white/50 backdrop-blur-md border border-white/60 rounded-full shadow-[0_4px_15px_rgba(0,0,0,0.06),inset_0_1px_2px_rgba(255,255,255,0.8)] hover:bg-white/70 transition-all duration-300 active:scale-95"
             >
                 <ShieldCheck
                     className="w-3.5 h-3.5 text-orange-500"

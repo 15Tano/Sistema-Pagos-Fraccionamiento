@@ -27,7 +27,7 @@ function NotificationBanner() {
     if (isSubscribed) return null;
 
     return (
-        <div className="glass-card p-4 mb-4 flex items-center justify-between">
+        <div className="notification-banner glass-card p-4 mb-4 flex items-center justify-between">
             <div>
                 <p className="font-semibold text-[#1c1917]">
                     Activa las notificaciones

@@ -75,6 +75,15 @@ export const TEMAS = {
         adornoSemaforo: "calabaza",
     },
 
+    navidad: {
+        id: "navidad",
+        rango: { inicioMes: 12, inicioDia: 1, finMes: 12, finDia: 31 },
+        saludo: "¡Feliz Navidad, San Isidro!",
+        decoraciones: ["escenaNavidad"],
+        adornoSemaforo: "arbolNavidad",
+        encendido: "2026-12-05T21:00:00-06:00",
+    },
+
     // noviembre: {
     //   id: 'noviembre',
     //   rango: { inicioMes: 11, inicioDia: 1, finMes: 11, finDia: 2 },
@@ -88,4 +97,4 @@ export const TEMAS = {
 };
 
 // Prioridad si algún día se solapan rangos de fecha
-export const ORDEN_TEMAS = ["halloween", "septiembre"];
+export const ORDEN_TEMAS = ["navidad", "halloween", "septiembre"];

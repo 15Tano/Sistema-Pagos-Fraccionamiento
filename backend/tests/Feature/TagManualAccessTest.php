@@ -55,15 +55,32 @@ class TagManualAccessTest extends TestCase
         $this->pay($vecino, '2026-11');
         $this->assertSame([
             '12160354' => '2020-01-02 23:59:59',
-            '6654315' => '2026-12-10 23:59:59',
+            '6654315' => '2026-12-03 23:59:59',
         ], $this->expirations());
 
         $this->putJson("/api/tags/{$tag->id}/acceso", ['desactivado' => false])
             ->assertOk()->assertJsonPath('tag.desactivado_manualmente', false);
         $this->assertSame([
-            '12160354' => '2026-12-10 23:59:59',
-            '6654315' => '2026-12-10 23:59:59',
+            '12160354' => '2026-12-03 23:59:59',
+            '6654315' => '2026-12-03 23:59:59',
         ], $this->expirations());
+    }
+
+    public function test_december_2026_cutoff_preserves_the_following_paid_month(): void
+    {
+        $this->travelTo(now()->setDateTime(2026, 12, 4, 5, 59, 59));
+        $vecino = Vecino::create(['nombre' => 'Ana', 'calle' => 'Plaza', 'numero_casa' => '1']);
+        $tag = Tag::create(['codigo' => '12160354', 'activo' => true]);
+        $vecino->tags()->attach($tag->id);
+
+        $this->pay($vecino, '2026-11');
+        $this->assertSame('2026-12-03 23:59:59', $this->expirations()['12160354']);
+        $this->pay($vecino, '2026-12');
+        $this->assertSame('2027-01-07 23:59:59', $this->expirations()['12160354']);
+
+        $this->travelTo(now()->setDateTime(2027, 12, 3, 12, 0));
+        $this->pay($vecino, '2027-11');
+        $this->assertSame('2027-12-10 23:59:59', $this->expirations()['12160354']);
     }
 
     public function test_blocked_tag_keeps_its_expired_date_without_an_association(): void

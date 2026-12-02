@@ -1,20 +1,11 @@
 // src/hooks/useTemporada.js
 import { useMemo } from "react";
 import { TEMAS, ORDEN_TEMAS } from "../config/temporadas";
-
-function estaEnRango(hoy, rango) {
-    if (!rango) return false;
-    const { inicioMes, inicioDia, finMes, finDia } = rango;
-    const mes = hoy.getMonth() + 1;
-    const dia = hoy.getDate();
-
-    const despuesDeInicio =
-        mes > inicioMes || (mes === inicioMes && dia >= inicioDia);
-    const antesDeFin = mes < finMes || (mes === finMes && dia <= finDia);
-    return despuesDeInicio && antesDeFin;
-}
+import { inSeason, mexicoInstant } from "../config/seasonCalendar.js";
+import { useFechaMexico } from "./useFechaMexico.js";
 
 export function useTemporada() {
+    const fecha = useFechaMexico();
     return useMemo(() => {
         // Override manual opcional (fase futura: vendría de un endpoint admin)
         const overrideId =
@@ -23,10 +14,10 @@ export function useTemporada() {
                 : null;
         if (overrideId && TEMAS[overrideId]) return TEMAS[overrideId];
 
-        const hoy = new Date();
+        const hoy = mexicoInstant(`${fecha}T12:00`);
         for (const id of ORDEN_TEMAS) {
-            if (estaEnRango(hoy, TEMAS[id].rango)) return TEMAS[id];
+            if (inSeason(hoy, TEMAS[id].rango)) return TEMAS[id];
         }
         return TEMAS.default;
-    }, []);
+    }, [fecha]);
 }

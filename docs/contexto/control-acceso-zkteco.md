@@ -59,6 +59,13 @@ Equivalencia de nombres Pluma 1/2 pendiente (ver cierres).
 - API unica autoridad de vigencias, endpoint `/api/vencimientos` con
   `{card_no, expiration}`. Access guarda fin completo y set_valid_time=True;
   C3 guarda fechas YYYYMMDD. Inicio 2020-01-01.
+- El 2 de diciembre de 2026 el usuario cambió el vencimiento de este mes al
+  3 de diciembre. El panel del residente y `/api/vencimientos` tienen un corte
+  puntual de diciembre de 2026 hasta las 23:59:59 de Ciudad de México para
+  quienes pagaron noviembre y deben diciembre. El pago de diciembre conserva
+  la vigencia y el calendario regular aplica en otros años. Verificados nueve
+  casos de Laravel y el cambio del panel a medianoche en un navegador de ensayo.
+  Despliegue de Laravel y sincronización física de caseta pendientes.
 - Quitar un tag de la API NO lo desactiva: polling conserva lo ultimo guardado.
   Asi se explico expresamente el 20 de octubre. No introducir bloqueo/eliminacion
   por ausencia sin nueva decision del usuario.

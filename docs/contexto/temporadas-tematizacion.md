@@ -1,6 +1,14 @@
 # Temporadas: tematización
 
-Última actualización del contexto compartido: 8 de octubre de 2026.
+Última actualización del contexto compartido: 2 de diciembre de 2026.
+
+## Navidad de 2026
+
+- El usuario pidió decorar todo el dashboard del residente en diciembre y poner un árbol en el círculo del semáforo. El horario provisional de la ceremonia es el sábado 5 de diciembre a las 21:00 en Ciudad de México.
+- El árbol aparece decorado con los focos apagados antes de la hora. Enciende la estrella y los focos al llegar el momento con el panel abierto, y recupera el estado al volver a la pestaña. El efecto de luces y nieve respeta la preferencia de movimiento reducido.
+- La configuración del tema define el rango del 1 al 31 de diciembre y el instante del encendido. Administradores y vigilancia conservan su presentación.
+- Ilustraciones generadas con la herramienta ImageGen integrada y optimizadas en WebP transparente. `arbol.webp` representa un abeto natural frontal con esferas rojas y doradas, cinta de terciopelo borgoña, estrella dorada mate, regalos y focos apagados. `guirnalda.webp` representa una rama horizontal de abeto con piñas, frutos rojos y un lazo borgoña central, con iluminación ambiental neutra. Ambos archivos están en `frontend/src/assets/navidad/`.
+- Compilación y 53 pruebas de Node aprobadas. El ensayo local con datos ficticios comprobó el árbol apagado y el encendido sin recarga en móvil, el estado encendido con movimiento reducido en escritorio y el panel base fuera de temporada. Publicación pendiente de autorización.
 
 ## Resumen
 

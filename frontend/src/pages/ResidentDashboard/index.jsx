@@ -25,7 +25,9 @@ import BotonEncuesta from "./components/BotonEncuesta";
 
 import TemporadaProvider from "../../components/TemporadaProvider";
 import { useTemporada } from "../../hooks/useTemporada";
+import { useFechaMexico } from "../../hooks/useFechaMexico";
 import EscenaHalloween from "../../components/decoraciones/EscenaHalloween";
+import { EscenaNavidad } from "../../components/decoraciones/Navidad";
 import PapelPicado from "../../components/decoraciones/PapelPicado";
 
 console.log("VERSION 2.0 - CARGADA");
@@ -33,6 +35,7 @@ console.log("VERSION 2.0 - CARGADA");
 export default function ResidentDashboard() {
     const { user, logout: storeLogout } = useAuthStore();
     const tema = useTemporada();
+    const fecha = useFechaMexico();
     const [pagos, setPagos] = useState([]);
     const [avisos, setAvisos] = useState([]);
     const [loadingPagos, setLoadingPagos] = useState(true);
@@ -153,16 +156,9 @@ export default function ResidentDashboard() {
         }
     }, [encuesta, yaVotoEncuesta]);
 
-    const estado = useMemo(() => calcularEstado(pagos), [pagos]);
+    const estado = useMemo(() => calcularEstado(pagos, fecha), [pagos, fecha]);
 
-    const diasBloqueado = useMemo(() => {
-        const hoy = new Date();
-        const inicioMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
-        return Math.max(
-            1,
-            Math.floor((hoy - inicioMes) / (1000 * 60 * 60 * 24)) + 1,
-        );
-    }, []);
+    const diasBloqueado = Number(fecha.slice(-2));
 
     const handleLogout = useCallback(async () => {
         try {
@@ -228,6 +224,7 @@ export default function ResidentDashboard() {
     return (
         <TemporadaProvider>
             <div className="dashboard-root min-h-dvh p-4 md:p-6 bg-stone-50/50 relative overflow-hidden">
+                {tema.decoraciones.includes("escenaNavidad") && <EscenaNavidad />}
                 {tema.decoraciones.includes("escenaHalloween") && <EscenaHalloween />}
                 {tema.decoraciones.includes("papelPicado") && <PapelPicado />}
                 <div className="dashboard-contenido max-w-2xl mx-auto flex flex-col gap-5 relative z-10">

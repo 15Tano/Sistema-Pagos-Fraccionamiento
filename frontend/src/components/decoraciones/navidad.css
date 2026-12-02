@@ -1,0 +1,337 @@
+body[data-tema="navidad"] .dashboard-root {
+    padding-top: clamp(87px, calc(31vw - 19px), 152px);
+    background:
+        radial-gradient(ellipse at 50% 0, #486550 0, transparent 640px),
+        radial-gradient(ellipse at 0 32rem, #5e24253d 0, transparent 50%),
+        linear-gradient(160deg, #0a3027 0, #071e1c 56%, #152e23 100%);
+}
+
+.navidad-fondo {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+        radial-gradient(circle, #fff9df91 0 1px, transparent 1.7px) 15px 2px / 91px 99px,
+        radial-gradient(circle, #fae6b246 0 1px, transparent 2px) 24px 31px / 51px 63px,
+        radial-gradient(circle, #e0e8d91c 0 2px, transparent 3px) 12px 18px / 127px 109px;
+}
+
+.navidad-guirnalda {
+    position: absolute;
+    z-index: 1;
+    top: -14px;
+    left: 50%;
+    width: min(95%, 565px);
+    aspect-ratio: 3;
+    transform: translateX(-50%);
+    background: url("../../assets/navidad/guirnalda.webp") center / contain no-repeat;
+    filter: drop-shadow(0 12px 14px #010e0c99);
+}
+
+.navidad-esfera {
+    position: absolute;
+    left: var(--x);
+    top: var(--hilo);
+    width: var(--tamano);
+    height: var(--tamano);
+    transform: translateX(-50%);
+    border-radius: 50%;
+    color: #8c1f32;
+    background:
+        radial-gradient(ellipse at 35% 25%, #ffe3b8bd, transparent 28%),
+        repeating-linear-gradient(76deg, transparent 0 6px, #fbe3af27 7px 8px),
+        radial-gradient(circle at 40% 31%, currentColor 17%, #1d1316 96%);
+    box-shadow: inset 0 -1px 3px #ebc38260, 0 7px 16px #03130e8c;
+}
+
+.navidad-esfera[data-color="oro"] { color: #cca151; }
+.navidad-esfera[data-color="verde"] { color: #358266; }
+
+.navidad-esfera::before,
+.navidad-esfera::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.navidad-esfera::before {
+    bottom: calc(100% + 3px);
+    width: 1px;
+    height: var(--hilo);
+    background: linear-gradient(#e2bd7d38, #e3c78bcc);
+}
+
+.navidad-esfera::after {
+    bottom: calc(100% - 1px);
+    width: 32%;
+    height: 5px;
+    border-radius: 2px 2px 0 0;
+    background: linear-gradient(90deg, #69441e, #f4cf81, #765125);
+}
+
+.navidad-copo {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    font-size: var(--tamano);
+    font-family: "Segoe UI Symbol", "Apple Symbols", sans-serif;
+    line-height: 1;
+    color: #fffae0;
+    opacity: .45;
+    animation: navidad-nieve 8s ease-in-out var(--fase) infinite alternate;
+}
+
+body[data-tema="navidad"] .dashboard-root :is(.blob-glow-1, .blob-glow-2) {
+    display: none;
+}
+
+body[data-tema="navidad"] .dashboard-root :is(.dashboard-header, .card-tematizable:not(.semaforo-card), .notification-banner) {
+    border-color: #f9e6b5c9;
+    background:
+        radial-gradient(ellipse at 92% 0, #fff7e1, transparent 58%),
+        linear-gradient(145deg, #fffaf1f5, #e6f2e8e8);
+    box-shadow: inset 0 1px #fff8, 0 8px 26px #010b0b38;
+}
+
+body[data-tema="navidad"] .dashboard-root .notification-banner {
+    gap: .6rem;
+    margin-bottom: 0;
+}
+
+body[data-tema="navidad"] .dashboard-root .notification-banner > button {
+    background: #8b2b43;
+}
+
+body[data-tema="navidad"] .dashboard-root :is(.dashboard-header, .card-tematizable)::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: repeating-linear-gradient(127deg, #982d43 0 7px, #f6e4b5 7px 11px, #286852 11px 19px, #f6e4b5 19px 23px);
+    pointer-events: none;
+}
+
+body[data-tema="navidad"] .dashboard-root .dashboard-header {
+    align-items: center;
+    gap: .75rem;
+}
+
+body[data-tema="navidad"] .dashboard-root .dashboard-header button { flex-shrink: 0; }
+
+body[data-tema="navidad"] .dashboard-root .temporada-saludo {
+    color: #84283d;
+    font-weight: 800;
+    letter-spacing: .025em;
+}
+
+body[data-tema="navidad"] .dashboard-root .temporada-saludo::before {
+    content: "✦";
+    margin-right: .45em;
+    color: #956218;
+}
+
+body[data-tema="navidad"] .dashboard-root .acciones-rapidas > button {
+    background: linear-gradient(140deg, #fffdf3f5, #dbeee3e8);
+    border-color: #f9e6b5cf;
+}
+
+body[data-tema="navidad"] .dashboard-root .acciones-rapidas > button:hover {
+    background: #fff9e7;
+    box-shadow: 0 0 16px #ffdb8470;
+}
+
+body[data-tema="navidad"] .dashboard-root .acciones-rapidas svg { color: #8b2b43; }
+
+body[data-tema="navidad"] .dashboard-root .dashboard-contenido > p:last-child {
+    color: #e2eadc;
+    mix-blend-mode: normal;
+}
+
+body[data-tema="navidad"] .dashboard-root .semaforo-card {
+    --estado-navidad: #bceacd;
+    padding: clamp(22px, 5vw, 34px) 16px 25px;
+    isolation: isolate;
+    border-color: #dbc083a6;
+    background:
+        radial-gradient(ellipse at 47% 17%, #315a48, transparent 63%),
+        linear-gradient(150deg, #173a33, #102725 71%, #37252a);
+    box-shadow: inset 0 0 21px #e7d6a317, 0 16px 36px #03140e80;
+    text-align: center;
+}
+
+body[data-tema="navidad"] .dashboard-root .semaforo-card::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 9px;
+    border-radius: calc(2rem - 8px);
+    border: 1px solid #f1d99a42;
+    background:
+        radial-gradient(circle, #fff4c7b0 0 1px, transparent 2px) 8px 0 / 95px 71px,
+        radial-gradient(circle, #fff4c75e 0 1px, transparent 1.8px) 0 9px / 57px 41px;
+    pointer-events: none;
+}
+
+body[data-tema="navidad"] .semaforo-card[data-estado="amarillo"] { --estado-navidad: #ffe39b; }
+body[data-tema="navidad"] .semaforo-card[data-estado="rojo"] { --estado-navidad: #ffd1d1; }
+body[data-tema="navidad"] .semaforo-card .semaforo-titulo { color: var(--estado-navidad); }
+body[data-tema="navidad"] .semaforo-card .semaforo-subtitulo { color: #fff9e6; }
+body[data-tema="navidad"] .semaforo-card .semaforo-descripcion { color: #e2ece6; }
+
+body[data-tema="navidad"] .semaforo-titulo::before {
+    content: "";
+    display: inline-block;
+    width: .35em;
+    height: .35em;
+    margin: 0 .42em .1em 0;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 9px currentColor;
+}
+
+.navidad-escena {
+    position: relative;
+    width: 100%;
+    margin-bottom: 14px;
+}
+
+.navidad-escena::before,
+.navidad-escena::after {
+    content: "✦";
+    position: absolute;
+    top: 41%;
+    left: max(3%, calc(50% - 181px));
+    color: #e4ca8f;
+    font-size: clamp(13px, 4vw, 27px);
+    opacity: .78;
+    pointer-events: none;
+}
+
+.navidad-escena::after {
+    left: auto;
+    right: max(3%, calc(50% - 181px));
+}
+
+.navidad-medallon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: clamp(170px, 53vw, 238px);
+    aspect-ratio: 1;
+    margin: 0 auto 15px;
+    border: 1px solid #dcc185b8;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 40%, #586e55, #244a3d 62%, #0e2925);
+    box-shadow: 0 0 0 4px #d5be8222, 0 0 0 7px #0e2b25a0, 0 0 0 8px #e8cc8059, inset 0 0 18px #fff4c939;
+    transition: box-shadow 1.4s ease;
+}
+
+.navidad-medallon::before {
+    content: "";
+    position: absolute;
+    inset: 7%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, #ffc56b9c, #ffdc7455 55%, transparent 76%);
+    opacity: 0;
+    transition: opacity 1s ease;
+}
+
+.navidad-escena[data-encendido="true"] .navidad-medallon {
+    box-shadow: 0 0 0 4px #fed78c63, 0 0 0 8px #edca7c5e, 0 0 42px #ffce6d72, inset 0 0 24px #ffd7854f;
+}
+
+.navidad-escena[data-encendido="true"] .navidad-medallon::before { opacity: 1; }
+
+.navidad-arbol {
+    position: relative;
+    width: 78%;
+    aspect-ratio: 475 / 520;
+    pointer-events: none;
+}
+
+.navidad-arbol img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 10px 7px #010d09ad);
+}
+
+.navidad-focos {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity .6s ease;
+}
+
+.navidad-escena[data-encendido="true"] .navidad-focos { opacity: 1; }
+
+.navidad-focos i {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--tamano);
+    height: var(--tamano);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: #fff9e1;
+    color: var(--luz);
+    box-shadow: 0 0 4px 1px currentColor, 0 0 11px 2px currentColor;
+}
+
+.navidad-escena[data-encendido="true"] .navidad-focos i {
+    animation: navidad-luces 3.2s ease-in-out var(--fase) infinite alternate both;
+}
+
+.navidad-evento {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: .25em .55em;
+    max-width: 100%;
+    padding: .42rem .8rem;
+    border: 1px solid #edc78d8c;
+    border-radius: 999px;
+    background: #611a2aeb;
+    color: #fff3d6;
+    font-size: .75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.navidad-evento span { color: #f9d185; }
+.navidad-escena[data-encendido="true"] .navidad-evento { background: #385437; }
+
+@keyframes navidad-nieve {
+    from { transform: translate(-5px, -10px) rotate(-12deg); }
+    to { transform: translate(8px, 24px) rotate(14deg); }
+}
+
+@keyframes navidad-luces {
+    0% { opacity: .25; }
+    40%, 100% { opacity: 1; }
+    75% { opacity: .72; }
+}
+
+@media (max-width: 600px) {
+    .navidad-esfera { scale: .74; transform-origin: top left; }
+    .navidad-esfera:nth-of-type(3),
+    .navidad-esfera:nth-of-type(4) { display: none; }
+    body[data-tema="navidad"] .dashboard-root .dashboard-header { padding-inline: 15px; }
+    body[data-tema="navidad"] .dashboard-root .dashboard-header h1 { font-size: 1.26rem; }
+    body[data-tema="navidad"] .dashboard-root .developer-badge {
+        position: static;
+        align-self: center;
+        background: #fff8e9;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .navidad-copo,
+    .navidad-escena[data-encendido="true"] .navidad-focos i { animation: none; }
+    .navidad-focos,
+    .navidad-medallon,
+    .navidad-medallon::before { transition: none; }
+}

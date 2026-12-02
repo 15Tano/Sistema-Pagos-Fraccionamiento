@@ -1,9 +1,6 @@
-// ─── Fechas ───────────────────────────────────────────────────────────────
+import { mexicoDateKey } from "../../config/seasonCalendar.js";
 
-export function currentMonthKey() {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-}
+// ─── Fechas ───────────────────────────────────────────────────────────────
 
 export function formatMonth(mes) {
     if (!mes) return "-";
@@ -74,14 +71,17 @@ const DIAS_VENCIMIENTO = {
     12: 10,
 };
 
+const CORTES_PUNTUALES = {
+    "2026-12": 3,
+};
+
 function mesAnteriorKey(mesKey) {
     const [y, m] = mesKey.split("-").map(Number);
     return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, "0")}`;
 }
 
-export function calcularEstado(pagos) {
-    const ahora = new Date();
-    const mesActual = currentMonthKey();
+export function calcularEstado(pagos, fecha = mexicoDateKey(Date.now())) {
+    const mesActual = fecha.slice(0, 7);
     const mesAnterior = mesAnteriorKey(mesActual);
 
     const pagoMesActual = pagos.find((p) => p.mes === mesActual);
@@ -107,15 +107,14 @@ export function calcularEstado(pagos) {
 
     // No pagó este mes, pero pagó el anterior: vigente hasta el día de corte de ESTE mes.
     if (pagoMesAnterior) {
-        const [yActual, mActual] = mesActual.split("-").map(Number);
-        const diaCorte = DIAS_VENCIMIENTO[mActual];
-        const corte = new Date(yActual, mActual - 1, diaCorte, 23, 59, 59);
+        const mes = Number(mesActual.slice(5));
+        const diaCorte = CORTES_PUNTUALES[mesActual] ?? DIAS_VENCIMIENTO[mes];
+        const corte = `${mesActual}-${String(diaCorte).padStart(2, "0")}`;
 
-        if (ahora <= corte) {
-            const corteStr = `${String(diaCorte).padStart(2, "0")}/${String(mActual).padStart(2, "0")}/${yActual}`;
+        if (fecha <= corte) {
             return buildOk(
                 pagoMesAnterior,
-                `Vigente hasta el ${corteStr} (mes anterior pagado).`,
+                `Vigente hasta el ${formatDate(corte)} (mes anterior pagado).`,
             );
         }
     }

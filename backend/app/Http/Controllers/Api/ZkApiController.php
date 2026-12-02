@@ -34,6 +34,10 @@ class ZkApiController extends Controller
         12 => 10, // Vencimiento en Diciembre (Aplica al pagar Noviembre)
     ];
 
+    private const CORTES_PUNTUALES = [
+        '2026-12' => 3,
+    ];
+
     public function index(Request $request)
     {
         $tags = Tag::with('vecinos:id')
@@ -72,13 +76,11 @@ class ZkApiController extends Controller
             ->pluck('mes')->toArray();
 
         // 1. Definimos los puntos de validación (Mes anterior y mes actual)
-        $mesAnterior = Carbon::now()->startOfMonth()->subMonth();
-        $mesActual   = Carbon::now()->startOfMonth();
+        $mesActual = Carbon::now('America/Mexico_City')->startOfMonth();
+        $mesAnterior = $mesActual->copy()->subMonth();
 
         // 2. Fecha de castigo default: Si debe, buscamos qué día venció el mes pasado
-        $mesCastigo = Carbon::now()->subMonth();
-        $diaCastigo = self::DIAS_VENCIMIENTO[$mesCastigo->month];
-        $expirationDate = $mesCastigo->day($diaCastigo)->endOfDay();
+        $expirationDate = $this->corteDelMes($mesAnterior->copy());
 
         // 3. ¿Desde dónde empezamos a contar?
         if (in_array($mesAnterior->format('Y-m'), $pagosCompletos)) {
@@ -98,8 +100,7 @@ class ZkApiController extends Controller
                 // Brincamos al mes de vencimiento (Mes pagado + 1)
                 $targetExp = $checkDate->copy()->addMonth();
                 // Buscamos el día exacto de ese mes en el arreglo y lo aplicamos a las 23:59:59
-                $diaCorte = self::DIAS_VENCIMIENTO[$targetExp->month];
-                $expirationDate = $targetExp->day($diaCorte)->endOfDay();
+                $expirationDate = $this->corteDelMes($targetExp);
                 // Preparamos la variable para checar si el siguiente mes también está pagado
                 $checkDate->addMonth();
             } else {
@@ -108,5 +109,12 @@ class ZkApiController extends Controller
             }
         }
         return $expirationDate;
+    }
+
+    private function corteDelMes(Carbon $mes): Carbon
+    {
+        $diaCorte = self::CORTES_PUNTUALES[$mes->format('Y-m')] ?? self::DIAS_VENCIMIENTO[$mes->month];
+
+        return $mes->day($diaCorte)->endOfDay();
     }
 }
