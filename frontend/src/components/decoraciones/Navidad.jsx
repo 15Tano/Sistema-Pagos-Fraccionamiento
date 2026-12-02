@@ -35,14 +35,9 @@ const focos = [
     [78, 81, "#ffa477", 4], [20, 83, "#ffe69a", 4], [48, 84, "#ff9399", 3],
 ];
 
-const fechaEvento = new Intl.DateTimeFormat("es-MX", {
+const diaEvento = new Intl.DateTimeFormat("es-MX", {
     timeZone: MEXICO_ZONE,
-    weekday: "short",
-    day: "numeric",
-    month: "long",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
+    weekday: "long",
 });
 
 function useEncendido(instante) {
@@ -131,7 +126,7 @@ export function ArbolNavidad({ fecha, estado }) {
                 {encendido ? (
                     "Árbol encendido"
                 ) : (
-                    <>Encendido <time dateTime={fecha}>{fechaEvento.format(instante)}</time></>
+                    <>Encendido el <time dateTime={fecha.slice(0, 10)}>{diaEvento.format(instante)}</time></>
                 )}
                 <span aria-hidden="true">✦</span>
             </p>
