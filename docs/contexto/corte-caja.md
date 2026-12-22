@@ -133,3 +133,25 @@ Backend del punto 6 ya desplegado a producción por Kanye (commits + deploy hech
 Kanye dio por terminada la feature de corte de caja (punto 6 incluido): dijo que es de las que más le han gustado y que sintió que subió el nivel de profesionalismo del proyecto
 2026-10-05: primer día de cobro real en producción — el corte NO se pudo hacer: el polling de 20s a GET /corte-caja/hoy responde {"message":"No autenticado."} (401) en prod; en localhost nunca pasó durante las pruebas. Hallado: en producción no existía el cron de schedule:run, así que el job de las 20:15 nunca corrió; cron instalado para sanisidro-back el 2026-10-05. Causa del 401 aún sin identificar: el capturista de este módulo entra con credenciales (AuthController, token sin expiración), NO por el PIN; el flujo PIN de CapturistaController es para otra funcionalidad sin relación con el corte. Pendiente confirmar que el corte se abre solo en el siguiente día de cobro y conectar el 401 al login en el front (lib/axios.js)
 La cuenta capturista "buena" en producción es CapturistaCobros (users.id 212, entra con credenciales vía AuthController). Existen otras cuentas con role=capturista (Equipo 1, equipo2-4, capturista.sistema del PIN, nombre_usuario) que no son esa
+
+## Corte anual de ingresos — 2026-12-21 México
+
+- Decisión confirmada: conciliar los ingresos cobrados contra recibos, efectivo
+  o depósitos comprobados. Se requieren tanto ajustes del corte como
+  correcciones del pago original desde la pestaña.
+- Implementación local en **Cortes → Corte anual**, exclusiva de admin. Incluye
+  pagos por fecha de cobro y ventas de tags por fecha local de México, del
+  1 de enero al día elegido. La lupa mensual abre movimientos buscables por
+  vecino, plaza, folio o código de tag.
+- El borrador guarda periodo y monto comprobado. Los ajustes tienen fecha,
+  importe, motivo y referencia y se revierten con un evento. La corrección del
+  pago puede modificar fecha de cobro, mes, tipo o cuota con motivo y registra
+  los datos anteriores y nuevos. Cambiar el mes recalcula la vigencia por el
+  flujo compartido de pagos.
+- El cierre anual fija cifras y movimientos. Una diferencia requiere motivo.
+  Reabrir requiere motivo, conserva la bitácora de cierres y vuelve a calcular
+  desde los registros vigentes. El resumen cerrado se descarga en CSV.
+- Verificado con 11 pruebas en SQLite (anual y diario), 4 en MySQL 8.4.13
+  aislado y un recorrido de navegador con datos ficticios. Se comprobó la
+  descarga del CSV y el ancho móvil. Pendientes: migración del backend y
+  publicación del frontend.

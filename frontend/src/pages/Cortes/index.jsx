@@ -1,11 +1,42 @@
 import { useCallback, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { CalendarDays, Layers3 } from "lucide-react";
 import GlassPanel from "../../components/GlassPanel";
 import { useCortes } from "./hooks/useCortes";
 import FiltrosCortes from "./components/FiltrosCortes";
 import ListaCortes from "./components/ListaCortes";
 import DetalleCorte from "./components/DetalleCorte";
+import CorteAnual from "./anual/CorteAnual";
 
 export default function Cortes() {
+    const [params, setParams] = useSearchParams();
+    const anual = params.get("vista") === "anual";
+
+    function cambiarVista(vista) {
+        setParams((prev) => {
+            const next = new URLSearchParams(prev);
+            if (vista === "anual") next.set("vista", "anual");
+            else next.delete("vista");
+            return next;
+        });
+    }
+
+    return (
+        <div className="flex flex-col gap-5">
+            <nav className="ca-vistas" aria-label="Vistas de Cortes">
+                <button type="button" aria-current={!anual ? "page" : undefined} onClick={() => cambiarVista("diarios")}>
+                    <CalendarDays size={16} aria-hidden="true" /> Cortes diarios
+                </button>
+                <button type="button" aria-current={anual ? "page" : undefined} onClick={() => cambiarVista("anual")}>
+                    <Layers3 size={16} aria-hidden="true" /> Corte anual
+                </button>
+            </nav>
+            {anual ? <CorteAnual /> : <CortesDiarios />}
+        </div>
+    );
+}
+
+function CortesDiarios() {
     const {
         cortes,
         meta,
