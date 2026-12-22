@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Pago;
 use App\Models\Vecino;
-use App\Services\ZkAccessService;
+use App\Services\VigenciasPorPago;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 
@@ -112,7 +112,7 @@ class PagoController extends Controller
             $mesActual->addMonth();
         }
 
-        $this->syncVecinoTagStatusForMonth($vecino->id, null);
+        app(VigenciasPorPago::class)->sincronizar($vecino->id);
 
         return response()->json([
             'message'           => 'Pago registrado correctamente.',
@@ -136,8 +136,6 @@ class PagoController extends Controller
         $recargo  = $request->tipo === 'extraordinario' ? self::RECARGO_EXTRA : 0;
         $porMes   = $cuota + $recargo;
 
-        $oldVecinoId = $pago->vecino_id;
-
         $pago->update([
             'cantidad'       => $porMes,
             'mes'            => $request->mes,
@@ -146,10 +144,7 @@ class PagoController extends Controller
             'meses_pagados'  => 1, 
         ]);
 
-        $this->syncVecinoTagStatusForMonth($pago->vecino_id, null);
-        if ($oldVecinoId !== $pago->vecino_id) {
-            $this->syncVecinoTagStatusForMonth($oldVecinoId, null);
-        }
+        app(VigenciasPorPago::class)->sincronizar($pago->vecino_id);
 
         return response()->json([
             'message' => 'Pago actualizado.',
@@ -165,7 +160,7 @@ class PagoController extends Controller
         $vecino_id = $pago->vecino_id;
         $pago->delete();
 
-        $this->syncVecinoTagStatusForMonth($vecino_id, null);
+        app(VigenciasPorPago::class)->sincronizar($vecino_id);
 
         return response()->json(['message' => 'Pago eliminado.']);
     }
@@ -265,47 +260,6 @@ class PagoController extends Controller
     public function show($id)
     {
         return response()->json(Pago::with('vecino')->findOrFail($id));
-    }
-
-    // ─────────────────────────────────────────
-    // ZKTECO LÓGICA (Simplificada)
-    // ─────────────────────────────────────────
-    private function calculateExpirationDate($vecino_id): Carbon
-    {
-        // Traemos los meses que este vecino tiene registrados
-        $pagosCompletos = Pago::where('vecino_id', $vecino_id)
-            ->distinct()
-            ->pluck('mes')
-            ->toArray();
-
-        $currentDate    = Carbon::now()->startOfMonth();
-        $expirationDate = Carbon::now()->subDay()->endOfDay();
-
-        for ($i = 0; $i < 12; $i++) {
-            if (in_array($currentDate->format('Y-m'), $pagosCompletos)) {
-                $expirationDate = $currentDate->copy()->endOfMonth()->endOfDay();
-            } else {
-                break;
-            }
-            $currentDate->addMonth();
-        }
-
-        return $expirationDate;
-    }
-
-    private function syncVecinoTagStatusForMonth($vecino_id, $mes): void
-    {
-        $vecino = Vecino::with('tags')->find($vecino_id);
-        if (!$vecino || $vecino->tags->isEmpty()) return;
-
-        $newExpirationDate = $this->calculateExpirationDate($vecino_id);
-        $zkService         = new ZkAccessService();
-
-        foreach ($vecino->tags as $tag) {
-            if (!empty($tag->codigo)) {
-                $zkService->updateTagExpiration($tag->codigo, $newExpirationDate);
-            }
-        }
     }
 
 // RECIBO

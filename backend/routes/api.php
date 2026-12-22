@@ -15,6 +15,7 @@ use App\Http\Controllers\CapturistaController;
 use App\Http\Controllers\VecinoAccesoController;
 use App\Http\Controllers\EncuestaController;
 use App\Http\Controllers\CorteCajaController;
+use App\Http\Controllers\CorteAnualController;
 
 
 // ─── AUTH (públicas) ──────────────────────────────────────────────
@@ -95,6 +96,18 @@ Route::middleware(['auth:sanctum', 'corte.bloqueo'])->group(function () {
         Route::get('/encuestas/{encuesta}/resultados', [EncuestaController::class, 'resultados']);
         Route::get('/encuestas/{encuesta}/votos', [EncuestaController::class, 'votos']);
 });
+
+Route::middleware('auth:sanctum')->prefix('cortes-anuales/{anio}')->where(['anio' => '[0-9]{4}'])
+    ->controller(CorteAnualController::class)->group(function () {
+        Route::get('/', 'show');
+        Route::get('movimientos', 'movimientos');
+        Route::put('/', 'guardar');
+        Route::post('ajustes', 'ajustar');
+        Route::post('ajustes/{evento}/revertir', 'revertir')->whereNumber('evento');
+        Route::patch('pagos/{pago}', 'corregirPago')->whereNumber('pago');
+        Route::post('cerrar', 'cerrar');
+        Route::post('reabrir', 'reabrir');
+    });
 
 // ─── ZKTeco (acceso desde script Python — token separado) ─────────
 Route::get('/vencimientos', [ZkApiController::class, 'index']);
