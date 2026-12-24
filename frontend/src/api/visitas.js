@@ -1,7 +1,7 @@
 import api from "../lib/axios";
 
 export const visitasVisibles = import.meta.env.VITE_VISITAS_PILOTO !== "false";
-export const formatoCodigoVisita = /^VISITA1-[a-f0-9]{48}$/;
+export { formatoCodigoVisita } from "../lib/qrVisitas";
 
 export const visitas = {
     propios: (signal) => api.get("/visitas/mis-pases", { signal }).then(({ data }) => data),

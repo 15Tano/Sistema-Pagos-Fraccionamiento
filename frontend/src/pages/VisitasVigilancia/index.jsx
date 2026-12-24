@@ -85,7 +85,7 @@ export default function VisitasVigilancia() {
 
     return <VigilanciaLayout active="visits" onLogout={logout}>
         <section className="glass-card mx-auto max-w-xl space-y-4 p-5 sm:p-7" aria-labelledby="visitas-titulo">
-            <h2 id="visitas-titulo" className="text-2xl font-bold tracking-tight text-stone-900">Pases de visita</h2>
+            <h2 id="visitas-titulo" className="text-2xl font-bold tracking-tight text-stone-900">Visita con QR</h2>
             <button type="button" disabled={ocupado} onClick={() => { setCamara(!camara); setError(""); }}
                 className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-orange-800 px-4 text-sm font-semibold text-white disabled:opacity-60">
                 <ScanLine size={19} aria-hidden="true" /> {camara ? "Cerrar cámara" : "Escanear QR"}

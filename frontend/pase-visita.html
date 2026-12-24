@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es-MX">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="robots" content="noindex, nofollow" />
+        <meta name="referrer" content="no-referrer" />
+        <meta name="theme-color" content="#2c191c" />
+        <title>Pase de visita · San Isidro</title>
+        <style>
+            * { box-sizing: border-box; }
+            body { min-height: 100dvh; margin: 0; padding: 24px; display: grid; place-items: center; background: radial-gradient(ellipse at top, #764034, #2c191c 70%); color: #36221c; font: 1rem system-ui, sans-serif; }
+            main { width: min(100%, 28rem); padding: clamp(1.25rem, 5vw, 2.25rem); border-radius: 26px; background: #fffaf4; text-align: center; box-shadow: 0 16px 56px #160f1380; }
+            h1 { margin: .25rem 0 .6rem; font-size: clamp(1.6rem, 8vw, 2.5rem); line-height: 1.04; letter-spacing: -.045em; }
+            p { margin: .6rem 0; line-height: 1.45; }
+            .marca { color: #8a371b; font-weight: 700; }
+            img { width: min(100%, 280px); height: auto; display: block; margin: 1rem auto .5rem; border-radius: 12px; }
+            [hidden] { display: none; }
+        </style>
+    </head>
+    <body>
+        <main>
+            <p class="marca">San Isidro</p>
+            <h1>Pase de visita</h1>
+            <img id="qr-visita" alt="QR de acceso para mostrar en caseta" width="280" height="280" hidden />
+            <p id="estado-visita" role="status">Cargando pase…</p>
+            <noscript>Activa JavaScript para abrir el pase.</noscript>
+        </main>
+        <script type="module" src="/src/pages/PaseVisitaCompartido/visor.js"></script>
+    </body>
+</html>

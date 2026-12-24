@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowDownLeft, ArrowUpRight, Download, QrCode, Share2, Ticket, X } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Download, MessageCircle, QrCode, Share2, Ticket, X } from "lucide-react";
 import { estadoVisita, venceEnCaseta, visitas } from "../../../api/visitas";
+import { dibujarQrVisita, enlaceWhatsAppVisita } from "../../../lib/qrVisitas";
 import "./pases-visita.css";
 
 export default function PasesVisita() {
@@ -9,11 +10,13 @@ export default function PasesVisita() {
     const [pases, setPases] = useState([]);
     const [seleccion, setSeleccion] = useState(null);
     const [imagen, setImagen] = useState(null);
-    const [ocupado, setOcupado] = useState(false);
+    const [operacion, setOperacion] = useState(null);
     const [error, setError] = useState("");
     const pase = pases.find(({ id }) => id === seleccion) ?? pases[0];
     const codigo = pase?.codigo;
     const qr = imagen?.codigo === codigo ? imagen?.url : null;
+    const generando = operacion === "crear" || Boolean(codigo && !qr && !error);
+    const qrVisible = generando ? null : qr;
 
     useEffect(() => {
         const controller = new AbortController();
@@ -28,16 +31,14 @@ export default function PasesVisita() {
     useEffect(() => {
         if (!codigo) return;
         let vigente = true;
-        import("qrcode").then(({ default: render }) => render.toDataURL(codigo, {
-            errorCorrectionLevel: "M", margin: 4, scale: 10, color: { dark: "#201a18", light: "#ffffff" },
-        })).then((url) => {
+        dibujarQrVisita(codigo).then((url) => {
             if (vigente) setImagen({ codigo, url });
         }).catch(() => { if (vigente) setError("No se pudo dibujar el QR. Recarga el panel."); });
         return () => { vigente = false; };
     }, [codigo]);
 
     async function crear() {
-        setOcupado(true);
+        setOperacion("crear");
         setError("");
         try {
             const nuevo = await visitas.crear();
@@ -46,12 +47,12 @@ export default function PasesVisita() {
         } catch (e) {
             setError(e.response?.data?.message ?? "No se pudo generar el pase. Intenta de nuevo.");
         } finally {
-            setOcupado(false);
+            setOperacion(null);
         }
     }
 
     async function cancelar() {
-        setOcupado(true);
+        setOperacion("cancelar");
         setError("");
         try {
             await visitas.cancelar(pase.id);
@@ -60,7 +61,7 @@ export default function PasesVisita() {
         } catch (e) {
             setError(e.response?.data?.message ?? "No se pudo cancelar el pase.");
         } finally {
-            setOcupado(false);
+            setOperacion(null);
         }
     }
 
@@ -88,11 +89,11 @@ export default function PasesVisita() {
                 <div className="pase-visita-info">
                     <h2 id="titulo-pase-visita">{pase?.simulado ? "Pase de prueba" : "Pase de visita"}</h2>
                     <p>Una entrada y una salida. Válido hasta el final del día en caseta.</p>
-                    <button type="button" className="pase-visita-primary" disabled={ocupado} onClick={crear}>
-                        <QrCode size={19} aria-hidden="true" /> {ocupado ? "Procesando…" : pase ? "Generar otro pase" : "Generar mi QR"}
+                    <button type="button" className="pase-visita-primary" disabled={Boolean(operacion)} onClick={crear}>
+                        <QrCode size={19} aria-hidden="true" /> {generando ? "Generando QR…" : pase ? "Generar otro pase" : "Generar mi QR"}
                     </button>
                     {pases.length > 1 && <label className="pase-visita-select">Pase vigente
-                        <select value={pase.id} onChange={(event) => { setError(""); setSeleccion(event.target.value); }}>
+                        <select value={pase.id} disabled={Boolean(operacion)} onChange={(event) => { setError(""); setSeleccion(event.target.value); }}>
                             {pases.map((item, index) => <option key={item.id} value={item.id}>Pase {pases.length - index} · {item.id.slice(0, 6)}</option>)}
                         </select>
                     </label>}
@@ -102,16 +103,26 @@ export default function PasesVisita() {
                     </div>}
                     {error && <p className="pase-visita-error" role="alert">{error}</p>}
                 </div>
-                <div className="pase-visita-escena">
-                    <div key={qr ?? "inicio"} className={`pase-visita-marco ${qr ? "pase-visita-marco-listo" : ""}`}>
-                        {qr ? <img src={qr} alt="QR del pase de visita" width="220" height="220" /> : <QrCode size={82} aria-hidden="true" />}
+                <div className={`pase-visita-escena ${qrVisible ? "pase-visita-escena-lista" : ""}`} aria-busy={generando}>
+                    <div className="pase-visita-qr" key={qrVisible ? codigo : "espera"}>
+                        <div className={`pase-visita-marco ${qrVisible ? "pase-visita-marco-listo" : ""}`}>
+                            {qrVisible ? <img src={qrVisible} alt="QR del pase de visita" width="220" height="220" />
+                                : <div className={`pase-visita-sello ${generando ? "pase-visita-sello-activo" : ""}`} aria-hidden="true">
+                                    <QrCode size={66} />
+                                </div>}
+                        </div>
                     </div>
-                    {pase && <p className="pase-visita-vence">Vence {venceEnCaseta(pase.vence_at)} · hora de caseta</p>}
-                    {qr && <div className="pase-visita-compartir">
-                        {typeof navigator.share === "function" && <button type="button" onClick={compartir}><Share2 size={16} aria-hidden="true" /> Compartir</button>}
-                        <a href={qr} download="visita-san-isidro.png"><Download size={16} aria-hidden="true" /> Descargar</a>
-                    </div>}
-                    {pase && <button type="button" className="pase-visita-cancelar" disabled={ocupado} onClick={cancelar}>Cancelar este pase</button>}
+                    <div className="pase-visita-acciones">
+                        {pase && !generando && <p className="pase-visita-vence">Vence {venceEnCaseta(pase.vence_at)} · hora de caseta</p>}
+                        {qrVisible && <div className="pase-visita-compartir">
+                            <a className="pase-visita-whatsapp" href={enlaceWhatsAppVisita(pase, window.location.origin)} target="_blank" rel="noreferrer">
+                                <MessageCircle size={17} aria-hidden="true" /> Enviar por WhatsApp
+                            </a>
+                            {typeof navigator.share === "function" && <button type="button" onClick={compartir}><Share2 size={16} aria-hidden="true" /> Compartir</button>}
+                            <a href={qrVisible} download="visita-san-isidro.png"><Download size={16} aria-hidden="true" /> Descargar</a>
+                        </div>}
+                        {pase && !generando && <button type="button" className="pase-visita-cancelar" disabled={Boolean(operacion)} onClick={cancelar}>Cancelar este pase</button>}
+                    </div>
                 </div>
             </div>
         </dialog>
