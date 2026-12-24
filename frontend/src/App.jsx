@@ -15,6 +15,8 @@ import RegistroAccesoVecino from "./pages/RegistroAccesoVecino";
 import VistaVigilancia from "./pages/VistaVigilancia";
 import Cortes from "./pages/Cortes";
 import ControlAcceso from "./pages/ControlAcceso";
+import VisitasVigilancia from "./pages/VisitasVigilancia";
+import { visitasVisibles } from "./api/visitas";
 
 const PrivateRoute = ({ children, allowedRoles }) => {
     const { isAuthenticated, user } = useAuthStore();
@@ -130,6 +132,9 @@ function App() {
                 <Route path="/vigilancia/lecturas" element={
                     <PrivateRoute allowedRoles={["admin", "vigilancia"]}><ControlAcceso vigilancia /></PrivateRoute>
                 } />
+                {visitasVisibles && <Route path="/vigilancia/visitas" element={
+                    <PrivateRoute allowedRoles={["vigilancia"]}><VisitasVigilancia /></PrivateRoute>
+                } />}
                 <Route path="/control-acceso" element={
                     <PrivateRoute allowedRoles={["admin", "vigilancia"]}><ControlAcceso /></PrivateRoute>
                 } />

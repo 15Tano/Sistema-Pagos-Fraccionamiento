@@ -1,0 +1,111 @@
+.pase-visita-trigger {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    text-align: left;
+    color: #30211a;
+    cursor: pointer;
+}
+.pase-visita-trigger:hover { background: #fff7ed; }
+.pase-visita-trigger strong, .pase-visita-trigger small { display: block; }
+.pase-visita-trigger small { color: #675044; margin-top: 2px; }
+.pase-visita-trigger-icon {
+    display: grid;
+    width: 45px;
+    height: 45px;
+    place-items: center;
+    border-radius: 14px;
+    color: #8b3717;
+    background: linear-gradient(150deg, #fff5e9, #ffddc2);
+    box-shadow: inset 0 1px #fff;
+}
+.pase-visita-trigger-symbol { color: #a45332; }
+.pase-visita-dialog {
+    box-sizing: border-box;
+    inline-size: min(730px, calc(100vw - 24px));
+    max-block-size: min(90dvh, 850px);
+    margin: auto;
+    overflow: auto;
+    border: 1px solid #ffffffa6;
+    border-radius: 28px;
+    background: #fffaf5;
+    color: #2b1d17;
+    box-shadow: 0 32px 95px #2a190c55;
+}
+.pase-visita-dialog::backdrop { background: #2b170e80; backdrop-filter: blur(8px); }
+.pase-visita-dialog[open] { animation: desplegar-pase .42s cubic-bezier(.2,.7,.2,1) both; }
+.pase-visita-shell { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr 1.08fr; }
+.pase-visita-info { padding: 46px 26px 30px; }
+.pase-visita-info h2 { font-size: clamp(2rem, 6vw, 3.2rem); font-weight: 750; line-height: .99; letter-spacing: -.065em; }
+.pase-visita-info p { max-width: 25ch; margin: 15px 0 20px; color: #60463a; font-size: 1rem; line-height: 1.46; }
+.pase-visita-close {
+    position: absolute; z-index: 2; right: 12px; top: 12px;
+    display: grid; place-items: center; width: 44px; height: 44px;
+    border-radius: 50%; background: #fff7ef; color: #38241c;
+    box-shadow: inset 0 1px #fff, 0 5px 15px #23130e24;
+}
+.pase-visita-primary {
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    padding: 10px 17px; min-height: 46px; border-radius: 14px;
+    background: #8a3418; color: #fff9f3; font-weight: 700;
+    box-shadow: 0 5px 16px #8a341840, inset 0 1px #ffffff35;
+}
+.pase-visita-primary:hover { background: #702910; }
+.pase-visita-primary:disabled, .pase-visita-cancelar:disabled { opacity: .55; cursor: wait; }
+.pase-visita-select { display: grid; gap: 4px; margin-top: 18px; color: #654537; font-size: .85rem; }
+.pase-visita-select select { min-height: 44px; border-radius: 10px; border: 1px solid #d7bdb0; padding: 7px 10px; background: #fffcf9; color: #34221a; font-size: 1rem; }
+.pase-visita-permisos { display: grid; gap: 7px; margin-top: 16px; color: #72482e; font-size: .85rem; }
+.pase-visita-permisos span { display: flex; align-items: center; gap: 7px; }
+.pase-visita-permisos strong { margin-left: auto; text-align: right; color: #38251d; }
+.pase-visita-info .pase-visita-error { color: #a02d28; font-size: .9rem; margin-bottom: 0; }
+.pase-visita-escena {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    padding: 52px 18px 17px; min-height: 380px;
+    background: radial-gradient(ellipse at 62% 13%, #a35033 0%, #542a25 39%, #28181c 77%);
+    color: #fff5e9;
+}
+.pase-visita-escena::before, .pase-visita-escena::after {
+    content: ""; position: absolute; pointer-events: none; z-index: -1;
+    border-radius: 50%; width: 152%; height: 50%;
+    left: -24%; top: 24%; transform: rotate(-31deg);
+    border: 1px solid #ffd1a578; background: linear-gradient(68deg,#ffd19334,transparent 52%,#fc8c6b25);
+    box-shadow: inset 0 0 27px #f1a87d37, 0 0 28px #2b120d6e;
+}
+.pase-visita-escena::after { top: 36%; transform: rotate(30deg); border-color: #ffd1a537; }
+.pase-visita-marco {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: grid; place-items: center; width: min(220px, 100%); aspect-ratio: 1;
+    border-radius: 21px; background: linear-gradient(135deg,#fad7aa3e,#ffb29919);
+    border: 1px solid #ffdeb99e; color: #ffd2b0;
+    box-shadow: 0 18px 42px #1c101988, inset 0 1px #fff6;
+}
+.pase-visita-marco-listo { background: #fff; animation: aparecer-qr .68s cubic-bezier(.18,.82,.19,1) both; }
+.pase-visita-marco img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+.pase-visita-marco-listo::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(110deg, transparent 29%, #fff 49%, transparent 68%);
+    transform: translateX(-103%); animation: destello-qr .75s .11s ease-out both;
+}
+.pase-visita-vence { font-size: .8rem; text-align: center; }
+.pase-visita-compartir { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; }
+.pase-visita-compartir > * {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+    padding: 6px 10px; border-radius: 10px; background: #fff9ee; color: #46251d; font-weight: 700; font-size: .85rem;
+}
+.pase-visita-cancelar { min-height: 44px; color: #ffdfcb; font-size: .88rem; text-decoration: underline; text-underline-offset: 3px; }
+@keyframes desplegar-pase { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes aparecer-qr { from { opacity: 0; transform: perspective(700px) rotateX(13deg) translateY(15px) scale(.89); clip-path: inset(27% round 21px); } to { opacity: 1; transform: none; clip-path: inset(0 round 21px); } }
+@keyframes destello-qr { 0% { transform: translateX(-103%); } 100% { transform: translateX(103%); } }
+@media (max-width: 590px) {
+    .pase-visita-shell { grid-template-columns: 1fr; }
+    .pase-visita-info { padding: 27px 20px 18px; }
+    .pase-visita-info h2 { padding-right: 42px; }
+    .pase-visita-info p { max-width: 35ch; margin: 8px 0 12px; }
+    .pase-visita-escena { padding: 16px 14px 8px; min-height: 245px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .pase-visita-dialog[open], .pase-visita-marco-listo, .pase-visita-marco-listo::after { animation: none; }
+}

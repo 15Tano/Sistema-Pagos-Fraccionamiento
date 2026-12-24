@@ -53,6 +53,20 @@ Capturista time-restriction middleware (horario.cobro) created but not registere
 Admin panel grid for capturista schedules (12 months × 4 capturistas, annual batch upsert) pending
 Tag search bug in vigilancia panel is a pre-existing known issue, deferred
 QR guest access module designed and documented for the community committee: single-use, expires end of day, push notification on entry, guard scans via phone camera; not implemented, pending client approval and possible separate billing discussion
+### Piloto de QR de visitas — 23 de diciembre de 2026
+
+El piloto se autorizó exclusivamente para **JOSE ALFREDO ESPINOZA DIAZ** y **GUILLERMINA ESPINOZA**. Cada pase permite una autorización de entrada y una de salida hasta la medianoche de `America/Mexico_City`. Vigilancia escanea desde el celular, ve quién emitió el QR y autoriza el sentido correspondiente.
+
+La preparación local incluye la generación animada en el panel del vecino, el lector móvil, el registro de autorizaciones y la entrega de órdenes a un agente autenticado. Las órdenes vencen en un máximo de 25 segundos y se entregan una sola vez. Una respuesta perdida deja el resultado incierto para que Vigilancia lo verifique en caseta.
+
+En el ensayo local con datos ficticios, el navegador móvil generó y leyó el mismo QR con una cámara simulada. Vigilancia vio el emisor y el estado de la entrada autorizada, mientras la salida quedó disponible. Las pruebas de la API verifican la lista de cuentas, el vencimiento y la entrega única por sentido.
+
+El candidato del receptor está en `C:\SanIsidro\Pruebas\Visitas_20261223_b359dad7` en la Dell. Por SSH se cotejaron la huella del ZIP, el manifiesto y el diferencial contra el release 9 activo, y pasaron cinco pruebas con SDK simulado. En una copia local pasaron nueve pruebas de actualización, interrupción y reversión. El receptor aprovecha el turno RT y su sesión ya comprobada. Registra un intento antes de emitir el pulso y puede reenviar el resultado a la API. Vigencias seguía en ejecución con 48 ciclos registrados y cero errores al terminar la revisión. El candidato quedó preparado para instalar en mantenimiento, con la activación ausente y el servicio operativo en el release anterior.
+
+La consulta del 23 de diciembre confirmó los dos UUID vigentes y el rol `residente` de ambas cuentas. El usuario confirmó que la persona autorizada es José Alfredo Espinoza Díaz y aprobó publicar el piloto simulado. `backend/config/visitas.php` limita el piloto a esos UUID y fija `actuacion_habilitada` en `false` para esta entrega. Vigilancia ve «Prueba sin apertura» y el servidor registra cada autorización de prueba sin asignarla a la Dell. Los pases guardan su modalidad al emitirse y conservan la simulación aun si se habilita la actuación más adelante. `VISITAS_PILOTO_ENABLED=false` deshabilita la función en el backend y `VITE_VISITAS_PILOTO=false` oculta su navegación al compilar el frontend.
+
+Queda pendiente publicar el piloto simulado y aceptarlo desde el celular. La instalación del receptor de la Dell corresponde a la prueba física posterior. El backend autentica al receptor mediante el agente que indica `VISITAS_PILOTO_AGENTE` cuando se habilita la actuación. [Prueba independiente de apertura en la Dell](control-acceso-arranque-ack.md#prueba-con-opciones-vacías--23-de-diciembre-de-2026-2205-méxico).
+
 Sombrero semáforo redesign: two options proposed (refined SVG proportions vs. banderita/pin), decision pending
 Admin dashboard panel drag-and-drop planned but not started; dnd-kit recommended (@dnd-kit/core @dnd-kit/sortable @dnd-kit/utilities) with Zustand + localStorage for persistence
 Competitive features identified as high-value/low-effort: visit logs with guard-captured photos, panic button, emergency phone directory, amenities calendar, CSV export

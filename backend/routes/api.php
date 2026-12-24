@@ -10,6 +10,7 @@ use App\Http\Controllers\TagController;
 use App\Http\Controllers\PagoController;
 use App\Http\Controllers\TagSaleController;
 use App\Http\Controllers\Api\ZkApiController;
+use App\Http\Controllers\Api\VisitaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\CapturistaController;
 use App\Http\Controllers\VecinoAccesoController;
@@ -112,6 +113,15 @@ Route::middleware('auth:sanctum')->prefix('cortes-anuales/{anio}')->where(['anio
 // ─── ZKTeco (acceso desde script Python — token separado) ─────────
 Route::get('/vencimientos', [ZkApiController::class, 'index']);
 
+Route::prefix('visitas')->middleware(['auth:sanctum', 'throttle:40,1,visitas:'])
+    ->controller(VisitaController::class)->group(function () {
+        Route::get('mis-pases', 'misPases');
+        Route::post('pases', 'crear');
+        Route::delete('pases/{id}', 'cancelar')->whereUuid('id');
+        Route::post('consultar', 'consultar');
+        Route::post('autorizar', 'autorizar');
+    });
+
 // Ingesta del agente: credencial propia; no utiliza cuentas humanas ni corte.bloqueo.
 Route::prefix('control-acceso/agente')->middleware(['control-acceso.agente', 'throttle:120,1'])->group(function () {
     Route::get('capacidades', [\App\Http\Controllers\Api\ControlAccessAgentController::class, 'capabilities']);
@@ -119,6 +129,12 @@ Route::prefix('control-acceso/agente')->middleware(['control-acceso.agente', 'th
     Route::post('estado', [\App\Http\Controllers\Api\ControlAccessAgentController::class, 'state']);
     Route::post('lotes', [\App\Http\Controllers\Api\ControlAccessAgentController::class, 'batch']);
 });
+
+Route::prefix('control-acceso/agente/visitas')->middleware(['control-acceso.agente', 'throttle:120,1,visitas-agente:'])
+    ->controller(VisitaController::class)->group(function () {
+        Route::post('recoger', 'recoger');
+        Route::post('{id}/resultado', 'resultado')->whereUuid('id');
+    });
 
 // Lectura humana del monitor; habilitacion explicita, roles comprobados en backend.
 Route::prefix('control-acceso/monitor')->middleware(['auth:sanctum',

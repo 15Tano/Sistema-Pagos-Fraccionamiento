@@ -2,6 +2,8 @@ import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import api from "../../lib/axios";
 import useAuthStore from "../../store/authStore";
 import { getAvisos } from "../../api/avisos";
+import PasesVisita from "./components/PasesVisita";
+import { visitasVisibles } from "../../api/visitas";
 import { logout as apiLogout } from "../../api/auth";
 import NotificationBanner from "../../components/NotificationBanner";
 
@@ -247,6 +249,7 @@ export default function ResidentDashboard() {
                         onAbrirCamaras={camaras.open}
                     />
 
+                    {visitasVisibles && <PasesVisita />}
                     <Semaforo estado={estado} />
 
                     <TablonAvisoResidente avisos={avisos} />
