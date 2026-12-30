@@ -16,3 +16,8 @@ Schedule::command('control-acceso:retencion --apply')
     ->hourly()
     ->when(fn () => (bool) config('control_acceso.retention_enabled'))
     ->withoutOverlapping(120);
+
+Schedule::command('control-acceso:alertas')
+    ->everyMinute()
+    ->when(fn () => is_file(storage_path('app/private/alertas-caseta.enc')))
+    ->withoutOverlapping(5);
